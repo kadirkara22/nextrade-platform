@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NexTrade Live Feed</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <style>
+        body { font-family: 'Courier New', monospace; background-color: #0d1117; color: #c9d1d9; padding: 20px; }
+        h2 { color: #58a6ff; border-bottom: 1px solid #30363d; padding-bottom: 10px; }
+        #trades { list-style-type: none; padding: 0; }
+        .trade-item { background-color: #161b22; margin: 5px 0; padding: 10px; border-left: 5px solid #238636; border-radius: 4px; animation: flash 1s; }
+        @keyframes flash { from { background-color: #2ea043; } to { background-color: #161b22; } }
+    </style>
+</head>
+<body>
+<h2> NexTrade Live Market Data</h2>
+<p>Waiting for trades...</p>
+<ul id="trades"></ul>
+
+<script type="text/javascript">
+    var socket = new SockJS('/ws');
+    var stompClient = Stomp.over(socket);
+
+    stompClient.connect({}, function (frame) {
+        console.log('Connected: ' + frame);
+
+
+        stompClient.subscribe('/topic/trades', function (tradeMessage) {
+            var trade = JSON.parse(tradeMessage.body);
+            showTrade(trade);
+        });
+    });
+
+    function showTrade(trade) {
+        var ul = document.getElementById("trades");
+        var li = document.createElement("li");
+        li.className = "trade-item";
+        li.appendChild(document.createTextNode(
+            "⚡ TRADE: " + trade.quantity + " BTC @ $" + trade.price
+        ));
+     -
+        ul.insertBefore(li, ul.firstChild);
+    }
+</script>
+</body>
+</html>

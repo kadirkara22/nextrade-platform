@@ -2,6 +2,7 @@ package com.nextrade.service;
 
 import com.nextrade.engine.core.OrderBook;
 import com.nextrade.engine.core.TradeListener;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import com.nextrade.engine.model.Order;
 import com.nextrade.engine.model.Trade;
 import com.nextrade.repository.TradeRepository;
@@ -17,9 +18,11 @@ public class OrderMatchingService implements TradeListener {
 
     private final OrderBook orderBook;
     private final TradeRepository tradeRepository;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    public OrderMatchingService(TradeRepository tradeRepository) {
+    public OrderMatchingService(TradeRepository tradeRepository, SimpMessagingTemplate messagingTemplate) {
         this.tradeRepository = tradeRepository;
+        this.messagingTemplate = messagingTemplate;
         this.orderBook = new OrderBook(this);
     }
     public void placeOrder(Order order) {
@@ -47,5 +50,7 @@ public class OrderMatchingService implements TradeListener {
 
         tradeRepository.save(entity);
         System.out.println("💾 Saved to DB: Trade ID " + entity.getId());
+
+        messagingTemplate.convertAndSend("/topic/trades", trade);
     }
 }
